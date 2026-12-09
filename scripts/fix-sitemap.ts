@@ -18,6 +18,21 @@ const EXTERNAL_SITEMAPS = [`${SITE}/DeskPets/sitemap.xml`];
 const EXTRA_URLS = [
   `${SITE}/fitbit-calendar-sync/`,
   `${SITE}/fitbit-calendar-sync/guide.html`,
+  `${SITE}/DeskPets/`,
+  `${SITE}/DeskPets/guide/getting-started.html`,
+  `${SITE}/DeskPets/guide/pets-and-states.html`,
+  `${SITE}/DeskPets/guide/pomodoro.html`,
+  `${SITE}/DeskPets/guide/controls.html`,
+  `${SITE}/DeskPets/guide/configuration.html`,
+  `${SITE}/DeskPets/internals/how-it-works.html`,
+  `${SITE}/DeskPets/internals/built-with-agents.html`,
+  `${SITE}/DeskPets/internals/art-pipeline.html`,
+  `${SITE}/DeskPets/internals/generating-sprites.html`,
+  `${SITE}/DeskPets/internals/contributing.html`,
+  `${SITE}/DeskPets/project/about.html`,
+  `${SITE}/DeskPets/project/roadmap.html`,
+  `${SITE}/DeskPets/project/known-limitations.html`,
+  `${SITE}/DeskPets/project/download.html`,
 ];
 
 const outDir = Deno.env.get("QUARTO_PROJECT_OUTPUT_DIR") ?? "_site";
@@ -41,6 +56,27 @@ edit("sitemap.xml", (xml) => {
   const entries = missing.map((u) => `  <url>\n    <loc>${u}</loc>\n  </url>\n`).join("");
   return xml.replace("</urlset>", `${entries}</urlset>`);
 });
+
+// Quarto writes internal links to folder index pages as ".../index.html"; Google
+// crawls those, then reports them as "Alternative page with proper canonical tag".
+// Link to the canonical folder form instead (relative links only).
+function walkHtml(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of Deno.readDirSync(dir)) {
+    const p = `${dir}/${entry.name}`;
+    if (entry.isDirectory) files.push(...walkHtml(p));
+    else if (entry.name.endsWith(".html")) files.push(p);
+  }
+  return files;
+}
+
+for (const file of walkHtml(outDir)) {
+  edit(file.slice(outDir.length + 1), (html) =>
+    html.replace(
+      /href="(?![a-z]+:|\/\/|#)((?:[^"#?]*\/)?)index\.html(?=[#?"])/gi,
+      (_m, dir: string) => `href="${dir || "./"}`,
+    ));
+}
 
 edit("robots.txt", (txt) => {
   const missing = EXTERNAL_SITEMAPS.filter((u) => !txt.includes(`Sitemap: ${u}`));
