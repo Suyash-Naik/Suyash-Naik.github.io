@@ -57,6 +57,27 @@ edit("sitemap.xml", (xml) => {
   return xml.replace("</urlset>", `${entries}</urlset>`);
 });
 
+// Quarto writes internal links to folder index pages as ".../index.html"; Google
+// crawls those, then reports them as "Alternative page with proper canonical tag".
+// Link to the canonical folder form instead (relative links only).
+function walkHtml(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of Deno.readDirSync(dir)) {
+    const p = `${dir}/${entry.name}`;
+    if (entry.isDirectory) files.push(...walkHtml(p));
+    else if (entry.name.endsWith(".html")) files.push(p);
+  }
+  return files;
+}
+
+for (const file of walkHtml(outDir)) {
+  edit(file.slice(outDir.length + 1), (html) =>
+    html.replace(
+      /href="(?![a-z]+:|\/\/|#)((?:[^"#?]*\/)?)index\.html(?=[#?"])/gi,
+      (_m, dir: string) => `href="${dir || "./"}`,
+    ));
+}
+
 edit("robots.txt", (txt) => {
   const missing = EXTERNAL_SITEMAPS.filter((u) => !txt.includes(`Sitemap: ${u}`));
   if (missing.length === 0) return txt;
