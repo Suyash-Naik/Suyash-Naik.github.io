@@ -18,6 +18,21 @@ const EXTERNAL_SITEMAPS = [`${SITE}/DeskPets/sitemap.xml`];
 const EXTRA_URLS = [
   `${SITE}/fitbit-calendar-sync/`,
   `${SITE}/fitbit-calendar-sync/guide.html`,
+  `${SITE}/DeskPets/`,
+  `${SITE}/DeskPets/guide/getting-started.html`,
+  `${SITE}/DeskPets/guide/pets-and-states.html`,
+  `${SITE}/DeskPets/guide/pomodoro.html`,
+  `${SITE}/DeskPets/guide/controls.html`,
+  `${SITE}/DeskPets/guide/configuration.html`,
+  `${SITE}/DeskPets/internals/how-it-works.html`,
+  `${SITE}/DeskPets/internals/built-with-agents.html`,
+  `${SITE}/DeskPets/internals/art-pipeline.html`,
+  `${SITE}/DeskPets/internals/generating-sprites.html`,
+  `${SITE}/DeskPets/internals/contributing.html`,
+  `${SITE}/DeskPets/project/about.html`,
+  `${SITE}/DeskPets/project/roadmap.html`,
+  `${SITE}/DeskPets/project/known-limitations.html`,
+  `${SITE}/DeskPets/project/download.html`,
 ];
 
 const outDir = Deno.env.get("QUARTO_PROJECT_OUTPUT_DIR") ?? "_site";
